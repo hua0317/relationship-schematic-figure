@@ -121,7 +121,7 @@ def diverging_color(v, domain, colors):
         round(a[i] + (b[i] - a[i]) * t) for i in range(3))
 
 
-def compute_ranks(entities, relations):
+def compute_ranks(entities, relations, warnings):
     ids = [e["id"] for e in entities]
     succ = {i: [] for i in ids}
     indeg = {i: 0 for i in ids}
@@ -137,21 +137,42 @@ def compute_ranks(entities, relations):
         indeg[t] += 1
     rank = {i: 0 for i in ids}
     queue = [i for i in ids if indeg[i] == 0]
-    seen = 0
+    done = set()
     while queue:
         nxt = []
         for u in queue:
-            seen += 1
+            done.add(u)
             for v in succ[u]:
                 rank[v] = max(rank[v], rank[u] + 1)
                 indeg[v] -= 1
                 if indeg[v] == 0:
                     nxt.append(v)
         queue = nxt
-    if seen < len(ids):
-        for i in ids:
-            if indeg[i] > 0:
-                rank[i] = 0
+    leftover = [i for i in ids if i not in done]
+    if leftover:
+        # cycle(s) present: expand them along a DFS order instead of
+        # collapsing every member to rank 0 (which would stack the whole
+        # cycle in one lane and make the figure unreadable)
+        order = []
+        visited = set()
+
+        def dfs(u):
+            visited.add(u)
+            order.append(u)
+            for v in succ[u]:
+                if v not in visited and v not in done:
+                    dfs(v)
+        for u in leftover:
+            if u not in visited:
+                dfs(u)
+        base = max(list(rank.values()) or [0]) + 1
+        for pos, u in enumerate(order):
+            rank[u] = base + pos
+        warnings.append("directed cycle detected over %d entities; "
+                        "members were ordered by traversal depth "
+                        "(mark the returning edge \"feedback\": true if "
+                        "the source describes it as a feedback loop)"
+                        % len(order))
     return rank
 
 
@@ -237,7 +258,7 @@ def layout(spec):
             warnings.append("entity %s uses undeclared group '%s'; "
                             "container appended" % (e["id"], e["group"]))
 
-    rank = compute_ranks(entities, relations)
+    rank = compute_ranks(entities, relations, warnings)
     max_rank = max(rank.values()) if rank else 0
 
     nf = enc.get("node_fill") or {}
