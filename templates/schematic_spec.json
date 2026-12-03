@@ -1,0 +1,84 @@
+{
+  "_doc": "Relationship-schematic spec. Fill entities/relations ONLY from case materials; every entry needs evidence {source_file, locator, quote} with a VERBATIM quote from a parsed material (the gate fails on any non-verbatim or missing quote). See docs/drawing_spec.md for the full vocabulary. Delete this _doc key before use.",
+  "title": "Short figure title (no claims beyond the materials)",
+  "mode": "generate",
+  "canvas": {
+    "width": 1080,
+    "direction": "LR",
+    "font_family": "Arial, Helvetica, sans-serif",
+    "language": "en"
+  },
+  "groups": [
+    {"id": "wet-lab", "label": "Wet-lab phase", "kind": "phase"},
+    {"id": "dry-lab", "label": "Dry-lab phase", "kind": "phase"}
+  ],
+  "entities": [
+    {
+      "id": "example-step",
+      "label": "Readable label",
+      "type": "step",
+      "group": "wet-lab",
+      "sublabel": "method or instrument, optional",
+      "unit": "unit exactly as written in the source, optional",
+      "data": {"value": "25", "metric": "what the number measures"},
+      "evidence": {
+        "source_file": "name-of-a-parsed-material.md",
+        "locator": "p1 / para 2 / Section 3",
+        "quote": "copy the exact words from the source text"
+      },
+      "evidence_status": "material"
+    },
+    {
+      "id": "example-output",
+      "label": "Resulting artefact",
+      "type": "output",
+      "group": "dry-lab",
+      "evidence": {"source_file": "", "locator": "", "quote": ""},
+      "evidence_status": "material"
+    }
+  ],
+  "relations": [
+    {
+      "id": "r1",
+      "source": "example-step",
+      "target": "example-output",
+      "type": "sequence",
+      "label": "",
+      "strength": "strong",
+      "feedback": false,
+      "evidence": {"source_file": "", "locator": "", "quote": ""},
+      "evidence_status": "material"
+    },
+    {
+      "id": "r2",
+      "source": "example-step",
+      "target": "example-output",
+      "type": "cause",
+      "label": "verb from the source (leads to / results in)",
+      "strength": "moderate",
+      "evidence": {"source_file": "", "locator": "", "quote": ""},
+      "evidence_status": "material"
+    },
+    {
+      "id": "r3",
+      "source": "wet-lab",
+      "target": "example-step",
+      "type": "contains",
+      "evidence": {"source_file": "", "locator": "", "quote": ""},
+      "evidence_status": "material"
+    }
+  ],
+  "encoding": {
+    "node_fill": {
+      "categorical": {"wet-lab": "#DCE9F7", "dry-lab": "#E4F2E1"},
+      "field": "",
+      "colors": ["#2166AC", "#F7F7F7", "#B2182B"],
+      "domain": [-2, 0, 2]
+    },
+    "edge_width_by_strength": {"strong": 3.0, "moderate": 2.0,
+                               "weak": 1.2, "putative": 1.2},
+    "edge_dash_putative": "4,3"
+  },
+  "panels": [],
+  "notes": "free-text run notes; anything uncertain goes to uncertainties, not here"
+}
