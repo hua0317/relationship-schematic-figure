@@ -594,6 +594,12 @@ def main(argv):
 
     texts, corpus = load_corpus(args.parsed)
 
+    # renderer-side observations (cycle expansion, alias normalization,
+    # unroutable edges) belong in the report: a figure whose layout had
+    # to work around the spec must not look warning-free
+    for w in (layout.get("warnings") or []):
+        rep.warn("layout", w)
+
     entities, relations = check_schema(spec, rep)
     if basic and not entities:
         rep.errors = [e for e in rep.errors
