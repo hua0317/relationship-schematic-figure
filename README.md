@@ -66,8 +66,8 @@ python $SK/scripts/build_result.py --case /input/case.json \
     --include /app/work/figure/figure.svg --include /app/work/figure/figure.png
 ```
 
-自测：`python $SK/scripts/selfcheck.py`（35 例合成回归：正例通过 + 负例必须全部
-检出 + 数据更新重绘回归 + 编辑模式），退出码 0 为全绿。
+自测：`python $SK/scripts/selfcheck.py`（36 例合成回归：正例通过 + 负例必须全部
+检出 + 数据更新重绘回归 + 环状流程层级展开 + 编辑模式），退出码 0 为全绿。
 
 ## 依赖
 
