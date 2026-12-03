@@ -40,7 +40,8 @@ quantified libraries are loaded onto the instrument. Instrument loading
 results in a raw signal file. A checksum annotation marks each file. If
 the QC report fails, the quantification step is repeated before
 continuing. Degradation- products are removed by a cleanup module, part
-of the front-end phase.
+of the front-end phase. Stage A drives stage B. Stage B drives stage C,
+then a loop back from stage C to stage A closes the iteration.
 """
 
 
@@ -462,6 +463,42 @@ def main():
                rcd == 0 and bool(items) and not bad,
                "items=%d bad=%s %s" % (len(items), bad[:3],
                                        dout.strip()[-80:]))
+
+        # directed cycle without a feedback flag: lanes must expand
+        # (not collapse into one stack) and a warning must be recorded
+        d = os.path.join(tmp, "cycle_ok")
+        f = Fixture(d)
+        cyc = {"title": "Cycle fixture", "mode": "generate",
+               "canvas": {"width": 900, "direction": "LR",
+                          "font_family": "Arial, Helvetica, sans-serif"},
+               "groups": [],
+               "entities": [
+                   {"id": "a", "label": "Stage A", "type": "stage",
+                    "evidence": ev("loop back from stage C to stage A")},
+                   {"id": "b", "label": "Stage B", "type": "stage",
+                    "evidence": ev("Stage A drives stage B")},
+                   {"id": "c", "label": "Stage C", "type": "stage",
+                    "evidence": ev("Stage B drives stage C")}],
+               "relations": [
+                   {"id": "k1", "source": "a", "target": "b",
+                    "type": "cause", "label": "drives", "strength": "strong",
+                    "evidence": ev("Stage A drives stage B")},
+                   {"id": "k2", "source": "b", "target": "c",
+                    "type": "cause", "label": "drives", "strength": "strong",
+                    "evidence": ev("Stage B drives stage C")},
+                   {"id": "k3", "source": "c", "target": "a",
+                    "type": "cause", "label": "loops back",
+                    "strength": "moderate",
+                    "evidence": ev("loop back from stage C to stage A")}],
+               "encoding": {}}
+        rc, _o = f.build(cyc)
+        rc2, _o2 = f.check()
+        lay = json.load(open(f.layout, encoding="utf-8"))
+        xs = [lay["nodes"][k]["x"] for k in ("a", "b", "c")]
+        record("cycle expanded to distinct lanes with warning",
+               rc == 0 and rc2 == 0 and len(set(xs)) == 3
+               and any("cycle" in w for w in lay.get("warnings") or []),
+               "rc=%d/%d xs=%s" % (rc, rc2, [round(v) for v in xs]))
 
         # ---- edit mode -------------------------------------------------
         d = os.path.join(tmp, "edit_ok")
