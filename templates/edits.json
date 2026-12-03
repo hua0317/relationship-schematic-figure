@@ -1,0 +1,16 @@
+[
+  {"_doc": "edits.json is a JSON LIST of operations applied by edit_svg.py to an existing SVG. Every op needs a reason; attach evidence when the edit encodes a scientific claim. An op that matches nothing fails the run (exit 1). Delete this _doc entry before use."},
+  {"op": "rename-label", "match": "<exact current text of a <text> element>",
+   "value": "<new label>", "reason": "why",
+   "evidence": {"source_file": "protocol.md", "locator": "p2",
+                "quote": "verbatim support"}},
+  {"op": "set-fill", "target": "<element id, e.g. node:library-prep>",
+   "value": "#DCE9F7", "reason": "why"},
+  {"op": "set-stroke", "target": "<element id>", "value": "#333333",
+   "width": 2.0, "reason": "why"},
+  {"op": "set-marker", "target": "<path id or edge group id, e.g. edge:r4>",
+   "value": "mk-arrow|mk-open|none",
+   "reason": "must stay consistent with the relation type in the spec; change the spec too, or the semantic check fails"},
+  {"op": "move", "target": "<element id>", "dx": 10, "dy": -6,
+   "reason": "resolve label overlap"}
+]
